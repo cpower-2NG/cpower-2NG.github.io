@@ -27,11 +27,16 @@ const SECTIONS = [
   { phase: 'logic', id: 'algo', label: '算法', order: 4, layout: 'compact', description: '代码型模板与整理' },
 ];
 
-/** 系列：标题与简介入库管理，成员由条目上的 seriesId 关联。 */
+/** 系列：标题与简介入库管理，成员由条目上的 seriesId 关联。phase 标明系列所属位面。 */
 const SERIES = [
   {
     label: '纸上魔法使',
     description: '五篇短歌，围绕五位魔法使与各自的宝石展开。',
+  },
+  {
+    label: '真机视觉抓取实验',
+    phase: 'logic',
+    description: 'UR5 视觉抓取实验的两份文档：系统构成与运行流程的技术文档，以及从代码审计到首次抓取的实验记录。',
   },
 ];
 
@@ -87,7 +92,7 @@ async function main() {
       label: series.label,
       description: series.description,
       parentId: '',
-      phase: 'fantasy',
+      phase: series.phase || 'fantasy',
       order: 1,
       aliases: [],
       status: 'active',
