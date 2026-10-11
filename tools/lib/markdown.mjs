@@ -108,8 +108,16 @@ function isTableStart(lines, index) {
   return /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(next) && next.includes('-');
 }
 
+// GFM 表格用 \| 表示单元格内的竖线（常见于行内代码），切列前先换成交互哨兵
+const ESCAPED_PIPE = '\u0000';
+
 function splitTableRow(line) {
-  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+  return line.trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .replaceAll('\\|', ESCAPED_PIPE)
+    .split('|')
+    .map((cell) => cell.trim().replaceAll(ESCAPED_PIPE, '|'));
 }
 
 function renderTable(header, rows) {

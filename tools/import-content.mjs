@@ -154,14 +154,29 @@ async function listFiles(dir) {
 }
 
 function normalizeMarkdown(markdown) {
+  // 逐行处理并跟踪围栏状态：围栏内的 \ 是 shell 续行符等原文本意，
+  // 不能被当成 pandoc 硬换行剥掉，其余清理规则也不应改动代码内容
+  let inFence = false;
   return String(markdown || '')
     .replace(/\r\n/g, '\n')
-    .replace(/\\[ \t]*$/gm, '') // pandoc 的硬换行标记，站点渲染器用单换行即可
-    // pandoc 把图片尺寸写成 {width="…" height="…"}；尺寸已记入媒体元数据，这里去掉
-    .replace(/\{(?=[^}\n]*\b(?:width|height)=)[^}\n]*\}/g, '')
-    // 解开 pandoc 为防歧义加的转义，交给站点渲染器重新转义
-    .replace(/\\([\\`*_{}\[\]()#+\-.!><])/g, '$1')
-    .replace(/[ \t]+$/gm, '')
+    .split('\n')
+    .map((line) => {
+      if (/^```/.test(line)) {
+        inFence = !inFence;
+        return line;
+      }
+      if (inFence) {
+        return line;
+      }
+      return line
+        .replace(/\\[ \t]*$/, '') // pandoc 的硬换行标记，站点渲染器用单换行即可
+        // pandoc 把图片尺寸写成 {width="…" height="…"}；尺寸已记入媒体元数据，这里去掉
+        .replace(/\{(?=[^}\n]*\b(?:width|height)=)[^}\n]*\}/g, '')
+        // 解开 pandoc 为防歧义加的转义，交给站点渲染器重新转义
+        .replace(/\\([\\`*_{}\[\]()#+\-.!><])/g, '$1')
+        .replace(/[ \t]+$/, '');
+    })
+    .join('\n')
     .replace(/\n{4,}/g, '\n\n\n')
     .trim();
 }
