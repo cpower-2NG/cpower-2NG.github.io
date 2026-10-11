@@ -11,6 +11,11 @@ site-build/
 imports/**/raw/
 imports/**/derived/
 
+# Local sync diagnostics and session notes
+sync/_*.mjs
+sync/.migrate-preview.json
+.zcode/
+
 # Operating system files
 .DS_Store
 Thumbs.db
