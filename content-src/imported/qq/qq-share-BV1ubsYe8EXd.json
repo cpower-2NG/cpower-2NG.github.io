@@ -7,11 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步",
-    "分享"
-  ],
+  "tags": [],
   "category": "分享",
   "summary": "这怎么都要补档",
   "text": "这怎么都要补档",
@@ -24,7 +20,7 @@
     "note": "转发视频，内嵌 B 站播放器。",
     "watchUrl": "https://www.bilibili.com/video/BV1ubsYe8EXd",
     "coverUrl": "",
-    "title": "这怎么都要补档"
+    "title": "B 站视频（BV1ubsYe8EXd，已失效）"
   },
   "cover": "",
   "historicalInteractions": {

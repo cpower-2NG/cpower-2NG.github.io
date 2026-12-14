@@ -7,11 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步",
-    "分享"
-  ],
+  "tags": [],
   "category": "分享",
   "summary": "最羡慕现地的一集（",
   "text": "最羡慕现地的一集（",
@@ -24,7 +20,7 @@
     "note": "转发视频，内嵌 B 站播放器。",
     "watchUrl": "https://www.bilibili.com/video/BVdjIwXfPMCeRK",
     "coverUrl": "",
-    "title": "最羡慕现地的一集（"
+    "title": "B 站视频（BVdjIwXfPMCeRK，已失效）"
   },
   "cover": "",
   "historicalInteractions": {

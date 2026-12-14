@@ -7,10 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步"
-  ],
+  "tags": [],
   "category": "日常",
   "summary": "怎么还没11点",
   "text": "怎么还没11点",
@@ -33,7 +30,8 @@
     "warnings": [
       "MIGRATION_VISIBILITY_BYPASS"
     ],
-    "missingChecks": 0
+    "missingChecks": 0,
+    "lastCheckedAt": "2026-10-24T12:50:46.640Z"
   },
   "syndication": {
     "author": "",

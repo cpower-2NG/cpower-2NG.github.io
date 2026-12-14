@@ -7,11 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步",
-    "分享"
-  ],
+  "tags": [],
   "category": "分享",
   "summary": "审判!处决!",
   "text": "审判!处决!",
@@ -24,7 +20,7 @@
     "note": "转发视频，内嵌 B 站播放器。",
     "watchUrl": "https://www.bilibili.com/video/BVVsbyc0pwtnER",
     "coverUrl": "",
-    "title": "审判!处决!"
+    "title": "B 站视频（BVVsbyc0pwtnER，已失效）"
   },
   "cover": "",
   "historicalInteractions": {

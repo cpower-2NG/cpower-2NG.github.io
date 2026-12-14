@@ -8,6 +8,7 @@ import {
   REVIEW_REASON,
   fmtDateTime,
   fmtCountdown,
+  fmtElapsed,
   overrideKeyFor,
 } from '../format.js';
 import {
@@ -26,6 +27,7 @@ import {
 } from '../ui.js';
 
 const QR_POLL_MS = 3000;
+const QR_POLL_MAX = 240; // 3s × 240 = 12 分钟上限：比二维码有效期多 2 分钟余量，防止云端任务没启动时无限轮询
 const SYNC_POLL_MS = 5000;
 const SYNC_POLL_MAX = 240; // 5s × 240 = 20 分钟上限
 
@@ -37,6 +39,10 @@ const local = {
   qzoneState: 'not_connected',
   syncState: 'idle',
   lastSync: null,
+  syncMessage: '',     // 运行中作业上报的当前阶段消息
+  syncStartedAt: null, // 本次同步的开始时间（云端写入，刷新页面也不丢）
+  syncProgress: null,  // { pages, processed, candidates, rechecked }
+  syncClickedAt: 0,    // 本次点击同步的时间戳，用于识别「云端已上报过本次运行」
   report: null,
   overrides: {},       // 已保存的覆盖文档（key → override）
   draft: new Map(),    // 覆盖草稿（overrideKey → { publishStatus }）
@@ -46,6 +52,8 @@ const local = {
 let qrTimer = null;
 let countdownTimer = null;
 let syncTimer = null;
+let progressTimer = null;
+let qrPollTicks = 0;
 let syncPollTicks = 0;
 let awaitingSyncStart = false;
 
@@ -59,6 +67,7 @@ export default {
     local.draft = new Map();
     local.queueFilter = 'pending';
     awaitingSyncStart = false;
+    qrPollTicks = 0;
     syncPollTicks = 0;
 
     const connectionBody = h('div', { class: 'stack' });
@@ -66,7 +75,14 @@ export default {
     const taskBody = h('div', { class: 'stack' });
     const queueBody = h('div', { class: 'stack' });
     const overridesBody = h('div', { class: 'stack' });
-    hosts = { connectionBody, autoPublishBody, taskBody, queueBody, overridesBody };
+    hosts = {
+      connectionBody,
+      autoPublishBody,
+      taskBody,
+      queueBody,
+      overridesBody,
+      progressBody: h('div', { class: 'stack' }),
+    };
 
     container.append(
       card({ title: '连接', eyebrow: 'CONNECTION', body: [connectionBody] }),
@@ -90,7 +106,8 @@ export default {
       window.clearInterval(qrTimer);
       window.clearInterval(countdownTimer);
       window.clearInterval(syncTimer);
-      qrTimer = countdownTimer = syncTimer = null;
+      window.clearInterval(progressTimer);
+      qrTimer = countdownTimer = syncTimer = progressTimer = null;
     };
   },
 };
@@ -191,12 +208,14 @@ async function reconnect(btn) {
   }, '启动失败');
 }
 
-/** 等待扫码期间每 3 秒轮询一次，直到连接成功 / 过期 / 失败。 */
+/** 等待扫码期间每 3 秒轮询一次，直到连接成功 / 过期 / 失败 / 超出上限。 */
 function startQzonePolling() {
   window.clearInterval(qrTimer);
+  qrPollTicks = 0;
   const shouldPoll = local.auth?.state === 'starting' || local.auth?.state === 'waiting_for_scan';
   if (!shouldPoll) return;
   qrTimer = window.setInterval(async () => {
+    qrPollTicks += 1;
     try {
       const payload = await request('/manage/qzone/status');
       const before = local.auth?.state;
@@ -213,6 +232,10 @@ function startQzonePolling() {
       } else if (['expired', 'failed'].includes(payload.auth?.state)) {
         window.clearInterval(qrTimer);
         qrTimer = null;
+      } else if (qrPollTicks >= QR_POLL_MAX) {
+        window.clearInterval(qrTimer);
+        qrTimer = null;
+        toast('长时间没有等到扫码结果，已停止自动刷新，请重试「重新连接 QQ」。', 'info');
       }
     } catch {
       // 轮询失败静默重试，避免网络抖动打断扫码流程。
@@ -268,6 +291,9 @@ async function refreshTaskInfo() {
   }
   local.syncState = payload.sync?.state || 'idle';
   local.lastSync = payload.lastSync || null;
+  local.syncMessage = String(payload.sync?.message || '');
+  local.syncStartedAt = payload.sync?.startedAt || null;
+  local.syncProgress = payload.sync?.progress || null;
   renderTask();
 }
 
@@ -290,8 +316,14 @@ function renderTask() {
     toast(dryRun ? '验收预览已启动，完成后审查队列自动更新。' : '同步任务已启动，运行中按钮会保持禁用。', 'ok');
     awaitingSyncStart = true;
     syncPollTicks = 0;
+    local.syncClickedAt = Date.now();
     local.syncState = 'running';
+    // 云端容器冷启动约需半分钟，先显示本地进度行，等作业首条进度覆盖它。
+    local.syncStartedAt = new Date().toISOString();
+    local.syncMessage = '同步任务已启动，等待云端容器就绪…';
+    local.syncProgress = null;
     renderTask();
+    startProgressTicker();
     startSyncPolling();
   }, '启动失败');
 
@@ -312,8 +344,13 @@ function renderTask() {
     toast('全量搬迁已启动，预计 1 小时以上，页面可关闭，任务在云端进行。', 'ok');
     awaitingSyncStart = true;
     syncPollTicks = 0;
+    local.syncClickedAt = Date.now();
     local.syncState = 'running';
+    local.syncStartedAt = new Date().toISOString();
+    local.syncMessage = '全量搬迁已启动，等待云端容器就绪…';
+    local.syncProgress = null;
     renderTask();
+    startProgressTicker();
     startSyncPolling();
   }, '启动失败');
 
@@ -329,10 +366,10 @@ function renderTask() {
         ? h('span', { class: 'muted' }, `上次同步水位：${fmtDateTime(watermark.lastRunStartedAt)}`)
         : h('span', { class: 'muted' }, '尚无水位：首次同步将回看 7 天。'),
     ),
+    hosts.progressBody,
     muted([
       '「同步新动态」从上次成功同步的时间点开始抓取（自动含 2 小时缓冲），日常点这一个即可；',
       '每天凌晨 2 点云端也会自动同步一次，02:30 自动发布上线。',
-      running ? ' 同步任务运行中，请稍候。' : '',
     ].join(' ')),
     collapse('高级：历史回填与全量搬迁',
       h('div', { class: 'inline' },
@@ -352,11 +389,57 @@ function renderTask() {
       h('span', { class: 'muted' }, fmtDateTime(last.generatedAt)),
     ) : muted('还没有同步记录。'),
   );
+  renderProgress();
+}
+
+/** 运行中的实时进度行：每秒重绘已运行时间，消息与计数由轮询更新。 */
+function renderProgress() {
+  const body = hosts.progressBody;
+  if (!body) return;
+  if (local.syncState !== 'running') {
+    if (progressTimer) {
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+    }
+    body.replaceChildren();
+    return;
+  }
+  const startedAtMs = local.syncStartedAt ? new Date(local.syncStartedAt).getTime() : NaN;
+  const facts = [Number.isFinite(startedAtMs) ? `已运行 ${fmtElapsed(Date.now() - startedAtMs)}` : '运行中'];
+  const progress = local.syncProgress || {};
+  if (Number.isFinite(progress.pages) && progress.pages > 0) facts.push(`已抓取 ${progress.pages} 页`);
+  if (Number.isFinite(progress.processed) && progress.processed > 0) facts.push(`已处理 ${progress.processed} 条`);
+  if (Number.isFinite(progress.candidates) && progress.candidates > 0) facts.push(`发现候选 ${progress.candidates} 条`);
+  if (Number.isFinite(progress.rechecked) && progress.rechecked > 0) facts.push(`复查 ${progress.rechecked} 条`);
+  body.replaceChildren(
+    h('div', { class: 'sync-live' },
+      h('span', { class: 'sync-live__dot' }),
+      h('div', { class: 'sync-live__main' },
+        h('strong', { class: 'sync-live__msg' }, local.syncMessage || '正在同步 QQ 内容。'),
+        h('span', { class: 'sync-live__meta mono' }, facts.join(' · ')),
+      ),
+    ),
+  );
+}
+
+function startProgressTicker() {
+  window.clearInterval(progressTimer);
+  progressTimer = window.setInterval(() => {
+    if (local.syncState !== 'running') {
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+      return;
+    }
+    renderProgress();
+  }, 1000);
 }
 
 /** 任务运行期间轮询，直到回到非 running 状态后刷新报告。 */
 function startSyncPollingIfNeeded() {
-  if (local.syncState === 'running') startSyncPolling();
+  if (local.syncState === 'running') {
+    startProgressTicker();
+    startSyncPolling();
+  }
 }
 
 function startSyncPolling() {
@@ -365,17 +448,40 @@ function startSyncPolling() {
     syncPollTicks += 1;
     try {
       const payload = await request('/manage/status');
-      local.syncState = payload.sync?.state || 'idle';
       local.lastSync = payload.lastSync || null;
-      if (awaitingSyncStart && local.syncState === 'running') awaitingSyncStart = false;
-      const settled = !awaitingSyncStart && local.syncState !== 'running';
-      if (settled || syncPollTicks >= SYNC_POLL_MAX) {
+      const payloadState = payload.sync?.state || 'idle';
+      // 状态文档在本次点击之后更新过 = 云端已经上报过这一轮运行。
+      // （快任务可能整个生命周期都短于轮询间隔，永远观察不到 running。）
+      const updatedAtMs = payload.sync?.updatedAt ? Date.parse(payload.sync.updatedAt) : NaN;
+      const reportedThisRun = Number.isFinite(updatedAtMs) && updatedAtMs > local.syncClickedAt - 30000;
+
+      if (payloadState === 'running') {
+        awaitingSyncStart = false;
+        local.syncState = 'running';
+        if (payload.sync?.message) local.syncMessage = payload.sync.message;
+        local.syncStartedAt = payload.sync?.startedAt || local.syncStartedAt;
+        local.syncProgress = payload.sync?.progress || local.syncProgress;
+        renderProgress();
+      } else if (awaitingSyncStart && !reportedThisRun) {
+        // 云端尚未上报本轮：忽略上一轮遗留的旧终态，保持本地「运行中」展示与秒表，
+        // 否则进度行会在点击几秒后被旧状态清掉，表现为「卡在 00:05」。
+        if (syncPollTicks === 36) {
+          local.syncMessage = '云端容器迟迟未上报状态（正常 1 分钟内）。若再过几分钟仍无变化，请重新点击同步或稍后检查。';
+          renderProgress();
+        }
+      } else {
+        // 本轮运行的终态（或非等待期间的普通轮询）：收敛并展示结果。
+        awaitingSyncStart = false;
+        local.syncState = payloadState;
+        local.syncMessage = String(payload.sync?.message || local.syncMessage);
         window.clearInterval(syncTimer);
         syncTimer = null;
-        awaitingSyncStart = false;
         renderTask();
         await loadReport();
-        toast(syncPollTicks >= SYNC_POLL_MAX ? '同步任务耗时较长，请稍后手动刷新查看结果。' : '同步任务结束，报告已刷新。', 'ok');
+        const timedOut = syncPollTicks >= SYNC_POLL_MAX;
+        toast(timedOut
+          ? '同步任务耗时较长，请稍后手动刷新查看结果。'
+          : `同步任务结束：${local.syncMessage.slice(0, 80)}`, timedOut ? 'info' : 'ok');
         local.ctx?.refreshStatus?.();
       }
     } catch {
@@ -420,17 +526,17 @@ function renderQueue() {
     return;
   }
   const records = Array.isArray(local.report.records) ? local.report.records : [];
-  const actionable = records.filter((record) => {
+  // 已保存过放行/排除覆盖的记录：待处理视图里不再列出，全部记录视图里保留并带状态徽标。
+  const isDismissed = (record) => {
     const saved = savedOverrideFor(record);
-    const dismissed = saved && ['published', 'excluded'].includes(String(saved.publishStatus || ''));
-    if (local.queueFilter === 'pending') {
-      return record.publishStatus !== 'published' && !dismissed;
-    }
-    return !dismissed || local.draft.has(overrideKeyFor(record));
-  });
+    return Boolean(saved && ['published', 'excluded'].includes(String(saved.publishStatus || '')));
+  };
+  const pendingRecords = records.filter((record) => record.publishStatus !== 'published' && !isDismissed(record));
+  const approvedCount = records.filter((record) => String(savedOverrideFor(record)?.publishStatus || '') === 'published').length;
+  const actionable = local.queueFilter === 'pending' ? pendingRecords : records;
 
   const filterButtons = h('div', { class: 'inline' },
-    button(`待处理（${records.filter((r) => r.publishStatus !== 'published').length}）`, {
+    button(`待处理（${pendingRecords.length}）`, {
       size: 'sm', kind: local.queueFilter === 'pending' ? 'primary' : '',
       onclick: () => { local.queueFilter = 'pending'; renderQueue(); },
     }),
@@ -475,8 +581,12 @@ function renderQueue() {
     filterButtons,
     visibilityHint,
     muted(`报告生成于 ${fmtDateTime(local.report.generatedAt)}${local.report.dryRun ? '（验收预览）' : ''}。报告反映的是本次同步时的状态；保存放行后需要再跑一次真实同步，记录才会真正发布。`),
+    approvedCount ? h('div', { class: 'inline' },
+      badge(`已放行 ${approvedCount} 条，待真实同步发布`, 'ok'),
+      muted('保存的放行不会丢失；运行一次覆盖这些内容日期的「回填同步」后自动发布（增量同步抓不到旧日期）。'),
+    ) : null,
     draftBar,
-    cards.length ? h('div', { class: 'stack' }, cards) : muted('没有待处理的记录。'),
+    cards.length ? h('div', { class: 'stack' }, cards) : muted(local.queueFilter === 'pending' ? '没有待处理的记录。' : '报告里没有记录。'),
   );
 }
 

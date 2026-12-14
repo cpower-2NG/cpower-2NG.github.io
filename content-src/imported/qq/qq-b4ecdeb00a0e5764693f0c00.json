@@ -7,10 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步"
-  ],
+  "tags": [],
   "category": "日常",
   "summary": "东方新曲有点微妙啊，还有这联机既然是本地双人同屏",
   "text": "东方新曲有点微妙啊，还有这联机既然是本地双人同屏",
@@ -40,7 +37,8 @@
     "warnings": [
       "MIGRATION_VISIBILITY_BYPASS"
     ],
-    "missingChecks": 0
+    "missingChecks": 0,
+    "lastCheckedAt": "2026-10-24T13:46:51.527Z"
   },
   "syndication": {
     "author": "",

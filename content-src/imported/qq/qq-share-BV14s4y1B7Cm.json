@@ -7,11 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步",
-    "分享"
-  ],
+  "tags": [],
   "category": "分享",
   "summary": "这文森特太劲了！",
   "text": "这文森特太劲了！",
@@ -24,7 +20,7 @@
     "note": "转发视频，内嵌 B 站播放器。",
     "watchUrl": "https://www.bilibili.com/video/BV14s4y1B7Cm",
     "coverUrl": "",
-    "title": "这文森特太劲了！"
+    "title": "B 站视频（BV14s4y1B7Cm，已失效）"
   },
   "cover": "",
   "historicalInteractions": {

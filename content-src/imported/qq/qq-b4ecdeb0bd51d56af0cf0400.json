@@ -1,0 +1,98 @@
+{
+  "id": "qq-b4ecdeb0bd51d56af0cf0400",
+  "schemaVersion": 1,
+  "title": "日常 · 2026-10-18",
+  "date": "2026-10-18",
+  "createdAt": "2026-10-18T23:09:49.000Z",
+  "phase": "fantasy",
+  "type": "diary",
+  "section": "daily",
+  "tags": [],
+  "category": "日常",
+  "summary": "朝日を浴びて、いざ出発！",
+  "text": "朝日を浴びて、いざ出発！",
+  "media": [
+    {
+      "kind": "image",
+      "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/ee53ef95c2db25e446a076798ec0149420339c56511f38fbd963e797e656142f.jpg",
+      "sourceUrl": "https://photogzmaz.photo.store.qq.com/psc?/V11AegfB09aSpV/bqQfVz5yrrGYSXMvKr.cqWCfBVGl4KajR8JJPc2cSIFUKgSecXGYkoQqenBi92hGZU5JfDhvfLjSeHw8WWxDxi2EQg4.bXM7BiUSxmFNQ44!/b&bo=VQhABlUIQAYBACc!",
+      "width": 2133,
+      "height": 1600,
+      "sourceQuality": "original",
+      "variants": [
+        {
+          "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/ee53ef95c2db25e446a076798ec0149420339c56511f38fbd963e797e656142f-480.webp",
+          "width": 480,
+          "format": "webp"
+        },
+        {
+          "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/ee53ef95c2db25e446a076798ec0149420339c56511f38fbd963e797e656142f-960.webp",
+          "width": 960,
+          "format": "webp"
+        },
+        {
+          "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/ee53ef95c2db25e446a076798ec0149420339c56511f38fbd963e797e656142f-1600.webp",
+          "width": 1600,
+          "format": "webp"
+        }
+      ]
+    },
+    {
+      "kind": "image",
+      "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/22d36ea34c200a81e1537084926b663f58ffa2a0dd2a06529ac65912d934e0a3.jpg",
+      "sourceUrl": "https://photogzmaz.photo.store.qq.com/psc?/V11AegfB09aSpV/bqQfVz5yrrGYSXMvKr.cqWCfBVGl4KajR8JJPc2cSIEjUPf6p8rT8Cv*V7pW1Kwxskns2CUj2jrUCpcMUCVzpwUeoSSvTgeupAPmlk6W5pI!/b&bo=QAZVCEAGVQgBACc!",
+      "width": 1600,
+      "height": 2133,
+      "sourceQuality": "original",
+      "variants": [
+        {
+          "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/22d36ea34c200a81e1537084926b663f58ffa2a0dd2a06529ac65912d934e0a3-480.webp",
+          "width": 480,
+          "format": "webp"
+        },
+        {
+          "url": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/22d36ea34c200a81e1537084926b663f58ffa2a0dd2a06529ac65912d934e0a3-960.webp",
+          "width": 960,
+          "format": "webp"
+        }
+      ]
+    }
+  ],
+  "video": null,
+  "cover": "https://stbifrostz43zcc.blob.core.windows.net/media/qq/ee53ef95c2db25e446a076798ec0149420339c56511f38fbd963e797e656142f.jpg",
+  "historicalInteractions": {
+    "likeCount": 0,
+    "commentCount": 1,
+    "comments": [
+      {
+        "id": "1",
+        "authorLabel": "匿名访客 82A96C",
+        "text": "不错",
+        "createdAt": "2026-10-18T23:13:16.000Z"
+      }
+    ]
+  },
+  "source": {
+    "provider": "qq",
+    "id": "b4ecdeb0bd51d56af0cf0400",
+    "authorId": "2967399604",
+    "url": "https://user.qzone.qq.com/2967399604/mood/b4ecdeb0bd51d56af0cf0400",
+    "state": "active",
+    "visibility": "unknown",
+    "adapterVersion": 1,
+    "warnings": [],
+    "missingChecks": 0
+  },
+  "syndication": {
+    "author": "",
+    "source": "QQ 空间"
+  },
+  "publishStatus": "published",
+  "reviewReasons": [
+    "UNKNOWN_VISIBILITY"
+  ],
+  "contentHash": "12dd017682518e857fb886e3fff02f9f3511c347345cb3e25d10214c51654076",
+  "overrides": {
+    "publishStatus": "published"
+  }
+}

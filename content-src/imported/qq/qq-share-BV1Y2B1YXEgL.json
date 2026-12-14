@@ -7,11 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步",
-    "分享"
-  ],
+  "tags": [],
   "category": "分享",
   "summary": "美丽",
   "text": "美丽",
@@ -24,7 +20,7 @@
     "note": "转发视频，内嵌 B 站播放器。",
     "watchUrl": "https://www.bilibili.com/video/BV1Y2B1YXEgL",
     "coverUrl": "",
-    "title": "美丽"
+    "title": "B 站视频（BV1Y2B1YXEgL，已失效）"
   },
   "cover": "",
   "historicalInteractions": {

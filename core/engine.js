@@ -504,13 +504,52 @@
       </section>
 
       <section class="home-block">
-        <div class="home-block__head"><h2>项目</h2></div>
-        ${projects.length
-          ? `<div class="card-grid">${projects.map((project) => renderCard(project)).join('')}</div>`
-          : `<p class="hero__text">${escapeHtml('项目还在整理，之后会出现在这里。')}</p>`}
+        <div class="home-block__head">
+          <h2>心得</h2>
+          ${notes.length ? '' : '<span class="home-card__more">筹备中</span>'}
+        </div>
+        ${notes.length
+          ? `<div class="entry-rows">${notes.slice(0, 3).map(renderEntryRow).join('')}</div>`
+          : renderNoteTopics(noteTopics)}
       </section>
     `;
     updateDocumentMeta(config.label, style.dashboardText);
+  }
+
+  /** Logic 首页的项目行：紧凑列表，不铺大卡片。 */
+  function renderProjectRow(project) {
+    const tags = (project.tags || []).slice(0, 4)
+      .map((tag) => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join('');
+    return `
+      <a class="project-row" data-action="entry" data-entry="${escapeHtml(project.entryId)}" href="${escapeHtml(project.path)}">
+        <span class="project-row__status">${escapeHtml(project.projectStatus || '项目')}</span>
+        <span class="project-row__body">
+          <span class="project-row__title">${escapeHtml(project.title)}</span>
+          ${project.summary ? `<span class="project-row__summary">${escapeHtml(project.summary)}</span>` : ''}
+          ${tags ? `<span class="project-row__tags">${tags}</span>` : ''}
+        </span>
+      </a>
+    `;
+  }
+
+  /** 心得还没写时，展示策划中的选题；有正文后自动让位给最近三篇。 */
+  function renderNoteTopics(topics) {
+    if (!topics.length) {
+      return '<p class="hero__text">心得还没开始写。</p>';
+    }
+    return `
+      <div class="entry-rows note-topics">
+        ${topics.map((topic) => `
+          <div class="note-topic">
+            <span class="note-topic__state">待写</span>
+            <span class="note-topic__body">
+              <span class="note-topic__title">${escapeHtml(topic.title)}</span>
+              ${topic.hint ? `<span class="note-topic__hint">${escapeHtml(topic.hint)}</span>` : ''}
+            </span>
+          </div>
+        `).join('')}
+      </div>
+    `;
   }
 
   function renderHomeMoment(moment) {
@@ -969,6 +1008,50 @@
     next?.addEventListener('click', () => go(1));
   }
 
+  /**
+   * 多图排布：两端对齐行（Flickr / Google Photos 式）。
+   * 按宽高比贪心分行（行累计宽高比达阈值即换行），行内各格 flex-grow ∝ 宽高比，
+   * 配合 aspect-ratio 自动得到统一行高：无空洞、不裁切原图、保持从左到右的时间顺序。
+   * 单图沿用旧网格样式（最大 420px，原比例完整显示）。
+   */
+  function renderMediaGrid(items) {
+    const entries = items.map((item) => {
+      const width = Number(item.width) || 0;
+      const height = Number(item.height) || 0;
+      // 钳制极端比例，避免超长截图/全景图把整行压扁。
+      const ar = width > 0 && height > 0 ? Math.min(Math.max(width / height, 0.56), 2.2) : 1;
+      return { item, ar };
+    });
+    if (entries.length === 1) {
+      const { item } = entries[0];
+      return `<div class="moment__media-grid"><a class="moment__media" href="${escapeHtml(item.url)}" data-lightbox><img src="${escapeHtml(item.url)}" alt="" loading="lazy" onerror="this.closest('.moment__media').style.display='none'"></a></div>`;
+    }
+    const TARGET_AR = 3;
+    const MAX_AR = 4.3;
+    const rows = [];
+    let row = [];
+    let sum = 0;
+    for (const entry of entries) {
+      if (row.length && (sum >= TARGET_AR || sum + entry.ar > MAX_AR)) {
+        rows.push(row);
+        row = [];
+        sum = 0;
+      }
+      row.push(entry);
+      sum += entry.ar;
+    }
+    if (row.length) rows.push(row);
+    const cell = ({ item, ar }) => `
+        <a class="moment__media" style="--ar:${ar.toFixed(3)}" href="${escapeHtml(item.url)}" data-lightbox>
+          <img src="${escapeHtml(item.url)}" alt="" loading="lazy" onerror="this.closest('.moment__media').style.display='none'">
+        </a>`;
+  return `<div class="moment__media-rows">${rows.map((row, index) => {
+    const sumAr = row.reduce((total, entry) => total + entry.ar, 0);
+    return `
+      <div class="moment__media-row" style="--row-ar:${sumAr.toFixed(3)};--row-n:${row.length}">${row.map(cell).join('')}</div>`;
+  }).join('')}</div>`;
+  }
+
   function renderMoment(moment, isPinned = false) {
     const video = moment.video && moment.video.watchUrl
       ? `<a class="moment__video" href="${escapeHtml(moment.video.watchUrl)}" target="_blank" rel="noopener noreferrer">
@@ -982,12 +1065,7 @@
         </a>`
       : '';
     const media = (moment.media || []).filter((item) => item.url !== moment.video?.coverUrl).length
-      ? `<div class="moment__media-grid">${(moment.media || [])
-          .filter((item) => item.url !== moment.video?.coverUrl)
-          .map((item) => `
-          <a class="moment__media" href="${escapeHtml(item.url)}" data-lightbox>
-            <img src="${escapeHtml(item.url)}" alt="" loading="lazy" onerror="this.closest('.moment__media').style.display='none'">
-          </a>`).join('')}</div>`
+      ? renderMediaGrid((moment.media || []).filter((item) => item.url !== moment.video?.coverUrl))
       : '';
     const flags = [
       isPinned || moment.pinned ? '<span class="moment__flag">置顶</span>' : '',

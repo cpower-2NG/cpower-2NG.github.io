@@ -7,11 +7,7 @@
   "phase": "fantasy",
   "type": "diary",
   "section": "daily",
-  "tags": [
-    "QQ空间",
-    "自动同步",
-    "分享"
-  ],
+  "tags": [],
   "category": "分享",
   "summary": "いいね 拿iPad拍的",
   "text": "いいね\n\n拿iPad拍的",
@@ -24,7 +20,7 @@
     "note": "转发视频，内嵌 B 站播放器。",
     "watchUrl": "https://www.bilibili.com/video/BV1VC411n7kq",
     "coverUrl": "",
-    "title": "いいね\n\n拿iPad拍的"
+    "title": "B 站视频（BV1VC411n7kq，已失效）"
   },
   "cover": "",
   "historicalInteractions": {
