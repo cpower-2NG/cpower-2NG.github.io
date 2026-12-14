@@ -12,14 +12,14 @@
 | ~~G1~~ | ~~管理员内容管理：封面 / 系列 / 标签~~ | 已完成，见文末 | — |
 | G2 | 评论审核收尾：真登录实测仍待做 | 管理员会话 | 小 |
 | ~~G3~~ | ~~上传文章链路~~ | 代码已落地，云端部署与实测待做，见文末 | — |
-| G5 | Logic 展示页内容与项目条目写入 | Logic 会话 | 中 |
+| G5 | Logic 展示页内容与项目条目写入 | Logic 会话 | 已完成，见文末 |
 | ~~G6~~ | ~~动态置顶 / 精选数据通路~~ | 已完成，见文末 | — |
 | V1 | 管理页评论审核在 `entryId` 改造后未实测 | 管理员会话 | 小 |
 | V2 | 每日互动导出任务在换容器后未跑过 | 管理员会话 | 小 |
 | V3 | 数据里的遗留脏项：重复系列、未清理标签 | 管理员会话（现在可以直接在管理台标签面板处理） | 小 |
 | D1 | 云端链路首次部署：bicep、镜像、真实上传实测 | 部署会话（需 Azure 登录） | 中 |
 
-建议顺序：`D1 → V1/V2 → V3`（V3 用管理台标签面板即可），`G5` 单独会话。
+建议顺序：`D1 → V1/V2 → V3`（V3 用管理台标签面板即可）。`G5` 已完成，见文末。
 
 ## G1 管理员内容管理：封面 / 系列 / 标签（已完成，2026-10-02）
 
@@ -126,3 +126,12 @@ npm ci --prefix sync; npm test --prefix sync
 3. 部署 Function App 代码（`deploy-api.yml` 自动）。
 4. 管理台实测：改一篇封面 → 发布 → 前台可见；上传 `冬滚滚.docx` → 任务 succeeded → 发布 → 前台出现新文章（D-44 四项计数由本机 `verify-imports` 复核）。
 5. `node tools/moment-flags.mjs` 设一条置顶、一条精选 → 发布 → 前台验收徽标与描边；随后 V1/V2 实测。
+
+## 本轮完成（2026-12-14：Logic 展示页）
+
+- **展示页**：新增唯一 `kind:"page"` 条目（`showcase`），字段为 `intro` / `techStack` / `projects` / `noteTopics`。Logic 首页改为紧凑极客风：关于 → 项目行 → 技术栈 → 心得主题位。
+- **项目条目**：4 个 `kind:"project"`：`ur5-robotics`、`atom-w-sorting`、`bifrost`、`moon-other-side`。项目页复用阅读页，正文由 `content-src/logic/projects/*.md` 生成；`repository` / `demoUrl` / `projectStatus` / `startedAt` / `endedAt` 由物化写进索引。
+- **心得**：不写正文；`noteTopics` 在 `showcase` 里维护 3 个推荐主题，首页与 `notes` 分区空态都会显示，写完正文后自动切换成最近三篇。选题说明见 `content-src/logic/notes/README.md`。
+- **工具**：`tools/seed-logic-showcase.mjs` 负责生成内容包/文档（默认）、本地预览（`--preview`）与写入云端（`--push`）。项目正文仍走 `import-content` / `build-documents`，媒体走 Blob。
+- **有意不做**：设计文档里的 `workLog` 与 `cardImage` 本次没有实现；没有赛事奖项、学生身份或工作记录时间线。
+- **验证**：`node --test tests/*.test.mjs` 12/12；`BIFROST_SITE_ROOT=site-build node tests/e2e/site-navigation.mjs` 通过；预览服务 8010 已人工查看桌面/移动端。

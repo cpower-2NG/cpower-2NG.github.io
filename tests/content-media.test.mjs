@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { access, readdir, readFile } from 'node:fs/promises';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 
 const root = resolve(import.meta.dirname, '..');
@@ -23,11 +23,14 @@ test('local images referenced by source content exist after build', async () => 
     const phase = sourceParts[0];
     const type = sourceParts[1] === 'diary' ? 'diary' : 'article';
     const outputDir = join(root, 'content', phase, type);
+    // Logic 内容走 seed 管线（正文与媒体先落在 content-src/logic，再进 Cosmos），
+    // 没有 content/<phase>/<type> 产物；这里按源文件相对路径检查媒体是否齐全。
+    const isLogic = phase === 'logic';
     const source = await readFile(file, 'utf8');
     for (const match of source.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
       const url = match[1];
       if (/^(?:https?:|data:)/i.test(url)) continue;
-      const target = resolve(outputDir, url);
+      const target = isLogic ? resolve(dirname(file), url) : resolve(outputDir, url);
       try {
         await access(target);
       } catch {

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-phase="logic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIFROST · BIFROST</title>
+<meta name="description" content="双位面个人站。Logic 技术档案 + Fantasy 阅读回廊；Cosmos → 静态物化 → GitHub Pages，Azure Functions / AI Search 提供检索与互动。">
+<link rel="canonical" href="https://cpower-2ng.github.io/content/bifrost.html">
+<meta property="og:site_name" content="BIFROST">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BIFROST">
+<meta property="og:description" content="双位面个人站。Logic 技术档案 + Fantasy 阅读回廊；Cosmos → 静态物化 → GitHub Pages，Azure Functions / AI Search 提供检索与互动。">
+<meta property="og:url" content="https://cpower-2ng.github.io/content/bifrost.html">
+<meta name="twitter:card" content="summary">
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1') return;
+  params.delete('embed');
+  var extra = params.toString();
+  var target = '/?phase=logic&entry=01M9SPD84P26DTTDF2QC6PST1R' + (extra ? '&' + extra : '') + window.location.hash;
+  window.location.replace(target);
+})();
+</script>
+</head>
+<body>
+<!--bifrost:fragment:start-->
+<article class="article-surface"><h1>BIFROST</h1>
+<blockquote><p>状态：进行中 · 2026.03–至今 · <a href="https://cpower-2ng.github.io">站点</a> · <a href="https://github.com/cpower-2NG/cpower-2NG.github.io">仓库</a></p></blockquote>
+<p>一个双位面的个人站：Logic 放技术档案与项目，Fantasy 放阅读、日常和慢慢写下来的文字。两边共享同一套壳层与路由，但视觉、默认内容和阅读气质不同。</p>
+<h2>为什么分两个位面</h2>
+<p>技术内容和阅读内容的服务对象不一样。Logic 需要目录清晰、信息密度高、能快速找到项目与文档；Fantasy 需要时间流、封面和更松的阅读节奏。把它们塞进同一个信息流，最后会同时得罪两类内容。</p>
+<p>所以站点保留一个入口，用位面切换改变默认内容与视觉语义：Logic 是冷档案 HUD，Fantasy 是文库本手记。搜索、路由和阅读器仍然共用。</p>
+<h2>结构</h2>
+<pre><code class="language-text">内容源 → Blob → Cosmos（权威） → 静态物化 → GitHub Pages
+                                      └→ Azure AI Search（检索 / 分面）
+                                      └→ Azure Functions（评论 / 点赞 / 管理）</code></pre>
+<ul><li>阅读页只依赖静态产物，Azure 不可用时仍然可读。</li><li>列表、筛选、分面和搜索走检索层，不直接压 Cosmos。</li><li>评论、点赞和阅读数走互动接口；接口不可用时互动块整体隐藏，不留下空壳。</li><li>管理台通过位面面板的隐藏入口进入，沿用 Entra 登录；发布时由云端任务完成物化与回写。</li></ul>
+<h2>内容管线</h2>
+<p>导入支持 Markdown、Word 与 PDF：原件进私有 Blob，转换后写入 Cosmos，再由物化脚本生成 <code>content/</code>、<code>moment/</code>、<code>series/</code> 与 <code>data/site-index.json</code>。QQ 空间动态由同步器按规则抓取、审查、发布，和手写内容共用同一套条目模型。</p>
+<p>站点本身没有打包器：<code>core/</code> 是手写的前端源码，Pages 只校验并部署已经物化好的静态产物。这样内容发布和前端发布可以分开，回滚也简单。</p></article>
+<!--bifrost:fragment:end-->
+</body>
+</html>

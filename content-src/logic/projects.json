@@ -1,0 +1,46 @@
+{
+  "ur5-robotics": {
+    "title": "UR5 视觉抓取与堆叠",
+    "summary": "UR5 + RealSense + AG-95 真机视觉抓取与堆叠。ROS 2 / MoveIt 2 全链路；点对点、七色宫格与 3–5 层直塔；外参漂移、TF 与节点自停的排查记录。",
+    "status": "进行中",
+    "repository": "https://github.com/cpower-2NG/UR5-robotics",
+    "demoUrl": "",
+    "startedAt": "2026-05",
+    "endedAt": "",
+    "date": "2026-12-14",
+    "tags": ["ROS 2", "MoveIt 2", "UR5", "视觉抓取", "Jetson"]
+  },
+  "atom-w-sorting": {
+    "title": "Atom-W 双臂分拣",
+    "summary": "Dobot Atom-W 双臂 + 灵巧手饮料瓶分拣。双臂任务规划、100 Hz 保持器、C++ IK 与碰撞安全护栏；Demo 重构与真机联调。",
+    "status": "已完成",
+    "repository": "https://github.com/cpower-2NG/atom-w-sorting",
+    "demoUrl": "",
+    "startedAt": "2026-12",
+    "endedAt": "2026-12",
+    "date": "2026-12-14",
+    "tags": ["双臂", "运动规划", "IK", "Dobot", "真机"]
+  },
+  "bifrost": {
+    "title": "BIFROST",
+    "summary": "双位面个人站。Logic 技术档案 + Fantasy 阅读回廊；Cosmos → 静态物化 → GitHub Pages，Azure Functions / AI Search 提供检索与互动。",
+    "status": "进行中",
+    "repository": "https://github.com/cpower-2NG/cpower-2NG.github.io",
+    "demoUrl": "https://cpower-2ng.github.io",
+    "startedAt": "2026-03",
+    "endedAt": "",
+    "date": "2026-12-14",
+    "tags": ["静态站", "Azure", "Cosmos DB", "AI Search", "内容管线"]
+  },
+  "moon-other-side": {
+    "title": "月的另一侧",
+    "summary": "东方 Project 秘封同人 VN。Unity 2022.3 + URP；3D 观测空间 + 自研 VN 运行时 + JSON 内容管线；失约咖啡馆 Demo 已跑通。",
+    "status": "内测中",
+    "repository": "",
+    "demoUrl": "",
+    "startedAt": "2026-11",
+    "endedAt": "",
+    "date": "2026-12-14",
+    "tags": ["Unity", "URP", "视觉小说", "内容管线"]
+  }
+}

@@ -145,6 +145,11 @@ function entryCard(entry, body) {
     seriesOrder: entry.seriesOrder || null,
     hasPublication: Boolean(entry.publication),
     searchText: extractSearchText(body?.html),
+    projectStatus: entry.projectStatus || '',
+    repository: entry.repository || '',
+    demoUrl: entry.demoUrl || '',
+    startedAt: entry.startedAt || '',
+    endedAt: entry.endedAt || '',
   };
 }
 
@@ -298,6 +303,7 @@ async function main() {
       intro: showcaseEntry.intro || '',
       techStack: showcaseEntry.techStack || [],
       projectIds: showcaseEntry.projects || [],
+      noteTopics: showcaseEntry.noteTopics || [],
     }
     : null;
 

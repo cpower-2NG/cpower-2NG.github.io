@@ -938,6 +938,31 @@ html[data-phase="fantasy"] .footer {
     gap: 10px;
   }
 
+  /* 窄屏品牌只留短标题，位面胶囊让位给"位面"按钮，避免标题竖排。 */
+  .brand {
+    padding-left: 0;
+    min-width: 0;
+  }
+
+  .brand__mark,
+  .brand__sub {
+    display: none;
+  }
+
+  .brand__title {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .phase-pill {
+    display: none;
+  }
+
+  .hero__title {
+    font-size: 34px;
+  }
+
   /* 手机端保留一个可点按的入口，只收起文字说明。 */
   .command-trigger {
     min-height: 44px;
@@ -4461,6 +4486,149 @@ html[data-phase="fantasy"] .moment-month__label::before {
 .entry-row__section {
   font-size: 12px;
   color: var(--text-dim);
+}
+
+/* Logic 首页：项目紧凑行 + 心得选题位 */
+.project-list {
+  display: grid;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+  align-items: start;
+}
+
+.project-row:last-child {
+  border-bottom: 0;
+}
+
+.project-row:hover .project-row__title {
+  color: var(--accent-strong);
+}
+
+.project-row__status {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.project-row__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.project-row__title {
+  font-size: 15.5px;
+  transition: color var(--transition);
+}
+
+.project-row__summary {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.project-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.note-topics {
+  margin-top: 2px;
+}
+
+.note-topic {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.note-topic:last-child {
+  border-bottom: 0;
+}
+
+.note-topic__state {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.note-topic__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.note-topic__title {
+  font-size: 14.5px;
+  text-wrap: pretty;
+}
+
+.note-topic__hint {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+@media (max-width: 640px) {
+  .project-row,
+  .note-topic {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.entry-meta__links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.entry-meta__project {
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.entry-meta__links a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.reading-gutter__meta,
+.reading-gutter__tags,
+.reading-gutter__links {
+  display: grid;
+  gap: 8px;
+}
+
+.reading-gutter__links {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.reading-gutter__links a {
+  color: var(--accent-strong);
+  text-decoration: none;
 }
 
 /* ---------- 日常：居中版心的流式时间线 ---------- */

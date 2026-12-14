@@ -21,9 +21,9 @@
     logic: {
       title: 'LOGIC ARCHIVE',
       subtitle: '把复杂的事拆开，慢慢记下来。',
-      dashboardTitle: '技术整理与项目记录',
-      dashboardText: '把复杂的问题拆开，记下解决过程、取舍和还需要继续想的地方。',
-      status: '技术整理与项目记录还在收拢，留下的内容会慢慢出现在这里。',
+      dashboardTitle: '系统与记录',
+      dashboardText: '机器人、视觉、控制，以及一些自己想做的东西。',
+      status: '项目、技术记录和还没写完的心得，都在这里。',
       pill: 'LOGIC · STABLE',
       footer: 'Logic 位面',
       themeColor: '#0a0f14',
@@ -285,6 +285,7 @@
       state.seriesId = '';
       renderSidebar();
       renderDashboard();
+      updateStatusNote();
       syncUrl({ replace: false });
     };
     if (bridge) window.setTimeout(commit, 360);
@@ -470,13 +471,22 @@
     const showcase = state.index?.showcase || null;
     const techStack = showcase?.techStack || [];
     const projects = (showcase?.projectIds || []).map(entryById).filter(Boolean);
+    const notes = phaseEntries().filter((entry) => entry.section === 'notes');
+    const noteTopics = showcase?.noteTopics || [];
 
     el.view.innerHTML = `
       ${renderHero(config, style)}
 
       <section class="article-surface">
-        <p class="hero__eyebrow">简介</p>
+        <p class="hero__eyebrow">关于</p>
         <p class="hero__text">${escapeHtml(showcase?.intro || '简介还没写。')}</p>
+      </section>
+
+      <section class="home-block">
+        <div class="home-block__head"><h2>项目</h2></div>
+        ${projects.length
+          ? `<div class="project-list">${projects.map(renderProjectRow).join('')}</div>`
+          : '<p class="hero__text">项目还在整理。</p>'}
       </section>
 
       <section class="home-block">
@@ -569,13 +579,18 @@
       renderDailyFeed(config, section);
     } else {
       const items = sectionItems(sectionId);
+      const count = countForSection(sectionId);
+      const isLogicNotes = state.phase === 'logic' && sectionId === 'notes';
+      const empty = isLogicNotes
+        ? renderNoteTopics(state.index?.showcase?.noteTopics || [])
+        : renderMessage('这里还没有内容', '等第一份内容准备好，它会出现在这里。');
       el.view.innerHTML = `
         <section class="article-surface view__hero">
           <p class="hero__eyebrow">${escapeHtml(config.label)} · ${escapeHtml(section.label)}</p>
           <h1 class="hero__title">${escapeHtml(section.label)}</h1>
-          <p class="hero__text">共 ${countForSection(sectionId)} 篇。</p>
+          <p class="hero__text">${count ? `共 ${count} 篇。` : (isLogicNotes ? '还没开始写，先把想写的主题放在这里。' : '等第一份内容准备好。')}</p>
         </section>
-        ${items.length ? renderMagazine(items) : renderMessage('这里还没有内容', '等第一份内容准备好，它会出现在这里。')}
+        ${items.length ? renderMagazine(items) : empty}
       `;
     }
     updateTreeActive();
@@ -1091,11 +1106,19 @@
     const tags = entry.tags || [];
     const minutes = entry.minutes || 1;
     const sectionLabel = sectionMeta(entry.section).label || '';
+    const projectLinks = entry.kind === 'project'
+      ? [
+        entry.projectStatus ? `<span class="entry-meta__project">${escapeHtml(entry.projectStatus)}</span>` : '',
+        entry.repository ? `<a href="${escapeHtml(entry.repository)}" target="_blank" rel="noopener noreferrer">仓库</a>` : '',
+        entry.demoUrl ? `<a href="${escapeHtml(entry.demoUrl)}" target="_blank" rel="noopener noreferrer">Demo</a>` : '',
+      ].filter(Boolean).join('')
+      : '';
     return `
       <div class="entry-meta">
         <span class="entry-meta__date">${escapeHtml(formatDate(entry.date))}</span>
         <span>${escapeHtml(sectionLabel)} · 约 ${minutes} 分钟</span>
         ${tags.length ? `<span class="entry-meta__tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</span>` : ''}
+        ${projectLinks ? `<span class="entry-meta__links">${projectLinks}</span>` : ''}
       </div>
     `;
   }
@@ -1104,6 +1127,13 @@
   function renderReadingGutter(entry) {
     const minutes = entry.minutes || 1;
     const tags = entry.tags || [];
+    const projectLinks = entry.kind === 'project'
+      ? [
+        entry.projectStatus ? `<span>${escapeHtml(entry.projectStatus)}</span>` : '',
+        entry.repository ? `<a href="${escapeHtml(entry.repository)}" target="_blank" rel="noopener noreferrer">仓库 ↗</a>` : '',
+        entry.demoUrl ? `<a href="${escapeHtml(entry.demoUrl)}" target="_blank" rel="noopener noreferrer">Demo ↗</a>` : '',
+      ].filter(Boolean).join('')
+      : '';
     const gutter = document.createElement('aside');
     gutter.className = `reading-gutter reading-gutter--${entry.layout || 'longform'}`;
     gutter.setAttribute('aria-label', '阅读信息与进度');
@@ -1115,6 +1145,7 @@
         <span>${escapeHtml(sectionMeta(entry.section).label || '')}</span>
       </div>
       ${tags.length ? `<div class="reading-gutter__tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
+      ${projectLinks ? `<div class="reading-gutter__links">${projectLinks}</div>` : ''}
       <button class="reading-gutter__top" type="button" data-reading-top>↑<span>回到顶部</span></button>
     `;
     gutter.querySelector('[data-reading-top]').addEventListener('click', () => {

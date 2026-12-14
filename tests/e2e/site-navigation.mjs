@@ -9,6 +9,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+// 可选：用物化预览或 site-build 跑同一套断言，避免先写数据库才能验收前端。
+const siteRoot = process.env.BIFROST_SITE_ROOT ? resolve(process.env.BIFROST_SITE_ROOT) : root;
 // 端口必须是 API 允许来源之一，否则真实检索请求会被 CORS 拒绝
 const port = 8125;
 const baseUrl = `http://127.0.0.1:${port}`;
@@ -41,8 +43,8 @@ async function waitForServer() {
 }
 
 async function main() {
-  const server = spawn(process.execPath, [join(root, 'preview-server.mjs'), String(port), '--no-open'], {
-    cwd: root,
+  const server = spawn(process.execPath, [join(siteRoot, 'preview-server.mjs'), String(port), '--no-open'], {
+    cwd: siteRoot,
     stdio: 'ignore',
   });
 
@@ -67,6 +69,10 @@ async function main() {
     assert.equal(defaultPhase, 'logic', `首次进入应落在 Logic，实际 ${defaultPhase}`);
     // Logic 首页即展示页
     assert.ok(await page.locator('.home-block').count() >= 2, 'Logic 首页应有简介 / 技术栈 / 项目结构');
+    if (process.env.BIFROST_SITE_ROOT) {
+      assert.ok(await page.locator('.project-row').count() >= 4, 'Logic 首页应有四个主线项目');
+      assert.ok(await page.locator('.note-topic').count() >= 3, '心得为空时应显示推荐主题');
+    }
 
     // Fantasy 首页：Hero → 日常卡片 → 分区块 → 文章行
     step('Fantasy 首页结构');

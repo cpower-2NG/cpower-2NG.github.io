@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-phase="logic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atom-W 双臂分拣 · BIFROST</title>
+<meta name="description" content="Dobot Atom-W 双臂 + 灵巧手饮料瓶分拣。双臂任务规划、100 Hz 保持器、C++ IK 与碰撞安全护栏；Demo 重构与真机联调。">
+<link rel="canonical" href="https://cpower-2ng.github.io/content/atom-w-sorting.html">
+<meta property="og:site_name" content="BIFROST">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Atom-W 双臂分拣">
+<meta property="og:description" content="Dobot Atom-W 双臂 + 灵巧手饮料瓶分拣。双臂任务规划、100 Hz 保持器、C++ IK 与碰撞安全护栏；Demo 重构与真机联调。">
+<meta property="og:url" content="https://cpower-2ng.github.io/content/atom-w-sorting.html">
+<meta name="twitter:card" content="summary">
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('embed') === '1') return;
+  params.delete('embed');
+  var extra = params.toString();
+  var target = '/?phase=logic&entry=01M9SPD7RBEHSZAPWSD44KS852' + (extra ? '&' + extra : '') + window.location.hash;
+  window.location.replace(target);
+})();
+</script>
+</head>
+<body>
+<!--bifrost:fragment:start-->
+<article class="article-surface"><h1>Atom-W 双臂分拣</h1>
+<blockquote><p>状态：已完成 · 2026.12 · <a href="https://github.com/cpower-2NG/atom-w-sorting">仓库</a></p></blockquote>
+<p>Dobot Atom-W 人形机器人上的双臂 + 灵巧手饮料瓶分拣 Demo。背景是学校与越疆的联合赛事：这条赛道需要先验证真机任务可行、给参赛选手一套可二次开发的基准代码，再辅助制定赛程与评分标准。</p>
+<h2>系统</h2>
+<pre><code class="language-text">D455 取帧 → YOLO 检测 → 瓶轴 / 桌面拟合 → 双臂任务规划 → 路径 / 碰撞 / 限位检查 → 100 Hz 保持器 → 灵巧手抓放</code></pre>
+<p>一次取帧、一次规划：先看全桌面，再决定哪只手臂抓哪一瓶、按什么顺序放。任务规划器支持双臂同时、顺序跨放和单臂自动回退；腕部与手臂使用拆分刚度，避免高刚度带载高速时触发关节过载。重力下垂用闭环执行器补偿，TCP 没有精标时也能把瓶子送进篮筐。</p>
+<h2>我做了什么</h2>
+<p>接手时组员已经写了 YOLO 部分，其余模块由我重构并在真机上打通：</p>
+<ul><li>双臂任务规划器：同时 / 顺序 / 单臂按可抓取性自动回退。</li><li>单臂与跨放导航点规划，路径、碰撞与限位检查。</li><li>100 Hz 上肢保持器与 8/16 速度档；腕臂分刚度，解决 j2 过载。</li><li>重力下垂闭环执行器与夹爪动作时序。</li><li>C++ IK 热核与 fast 路径；fast 结果与原规划逐位一致，保证换实现不换轨迹。</li><li>碰撞安全护栏：并发执行中的异常状态实时检测与拦截。</li><li>交付：单仓库、README、分册文档、部署脚本、自检脚本与 MD5 校验。</li></ul>
+<h2>结果与边界</h2>
+<p>真机上完成了双臂同时抓放、顺序跨放和多瓶循环。赛后留在现场做技术支持与答疑。</p>
+<p>这套 Demo 的边界也写得很清楚：不做跨抓，单次观察最多处理两瓶；双臂执行器原型没有做完整重力补偿；C++ IK 内核尚未在机器人上启用。仓库里的结果记录保留失败与拦截，不只放成功片段。</p></article>
+<!--bifrost:fragment:end-->
+</body>
+</html>

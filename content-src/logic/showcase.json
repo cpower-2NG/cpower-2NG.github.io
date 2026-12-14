@@ -1,0 +1,46 @@
+{
+  "title": "Cpower_2NG",
+  "intro": "Cpower_2NG。做机器人真机闭环，也写一点东西。最近在 UR5 上折腾视觉抓取，在 Atom-W 上折腾双臂分拣，以及一个叫《月的另一侧》的东方同人 VN。这里放项目、技术记录和还没写完的心得；阅读与日常在 Fantasy 位面。",
+  "techStack": [
+    {
+      "group": "感知",
+      "items": ["RGB-D", "手眼标定", "YOLO / SAM", "点云与位姿"]
+    },
+    {
+      "group": "机器人",
+      "items": ["ROS 2 Humble", "MoveIt 2", "Gazebo", "Isaac Sim"]
+    },
+    {
+      "group": "控制",
+      "items": ["IK（C++）", "双臂任务规划", "100 Hz 保持器"]
+    },
+    {
+      "group": "内容",
+      "items": ["Unity", "URP", "JSON 内容管线"]
+    },
+    {
+      "group": "工程",
+      "items": ["fail-closed", "验收门", "自检脚本", "文档化"]
+    }
+  ],
+  "projects": [
+    "ur5-robotics",
+    "atom-w-sorting",
+    "bifrost",
+    "moon-other-side"
+  ],
+  "noteTopics": [
+    {
+      "title": "真机抓取验收：判据、假绿灯与 fail-closed",
+      "hint": "从 UR5 的验收门、双视角测量和变异测试说起。"
+    },
+    {
+      "title": "把 VN 内容管线放在引擎之外",
+      "hint": "为什么 JSON 是运行唯一权威，以及 draft2json / validate / json2view。"
+    },
+    {
+      "title": "双位面个人站：展示与阅读为什么要分开",
+      "hint": "Logic 与 Fantasy 的不同预期，以及静态物化 + API 检索的取舍。"
+    }
+  ]
+}
